@@ -1,0 +1,14 @@
+# Example step for a workflow that already writes server/profile.json (like
+# Lucebox's Speed Profile job). It keeps the last profiles on the runner and
+# reports the trend in the run summary. Report-only: drop
+# --fail-on-regression or keep continue-on-error until you trust the band.
+- name: Speed trend across past runs
+  if: always() && hashFiles('server/profile.json') != ''
+  run: |
+    hist="${LUCEBOX_SPEED_HISTORY:-/opt/lucebox/speed-history}"
+    mkdir -p "$hist"
+    cp server/profile.json "$hist/$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA::7}.json"
+    ls -1t "$hist"/*.json | tail -n +101 | xargs -r rm --   # keep the newest 100
+    pip install --quiet "git+https://github.com/RyGuy108/bench-sentinel"
+    bench-sentinel lucebox "$hist" --series decode_tok_s --series ms_per_token \
+      --title "Speed trend" --github-summary --out-json speed-trend.json

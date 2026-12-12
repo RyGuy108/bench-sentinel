@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bench-sentinel"
+version = "0.1.0"
+description = "Find real changes in noisy benchmark history, per environment"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Ryan Shankar"}]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+bench-sentinel = "benchsentinel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["benchsentinel*"]
